@@ -31,7 +31,7 @@ A modern, interactive developer portfolio inspired by a **Rubik's Cube**, built 
 | Hero       | Intro with floating name, typewriter, 3D cube    |
 | About      | Background, stats, education card                |
 | Skills     | Animated cards with progress bars                |
-| Projects   | Fast Food Website, Solar System Visualization    |
+| Projects   | Hospital Management, AI Interview Lens, Payroll Management, Student Management, E-commerce Website |
 | Experience | Pentagon Pace internship timeline                |
 | Contact    | Social links + contact form                      |
 
