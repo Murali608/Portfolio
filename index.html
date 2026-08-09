@@ -13,8 +13,14 @@
   <div class="cursor-dot"></div>
   <div class="cursor-ring"></div>
 
+  <!-- Mouse trail -->
+  <canvas id="trailCanvas"></canvas>
+
   <!-- Scroll progress -->
   <div class="scroll-progress"><div class="scroll-bar"></div></div>
+
+  <!-- Back to top -->
+  <button class="back-top" id="backTop" aria-label="Back to top">🚀</button>
 
   <!-- Navbar -->
   <nav class="navbar">
@@ -34,12 +40,15 @@
 
   <!-- ── HERO ── -->
   <section id="home" class="hero">
+    <canvas id="auroraCanvas"></canvas>
+    <canvas id="particleCanvas"></canvas>
     <div class="hero-bg-grid"></div>
+
     <div class="hero-inner">
       <div class="hero-text">
         <p class="hero-tag">👋 Hello, World!</p>
-        <h1>I'm <span class="grad-text">Muralidhar<br>Chavhan</span></h1>
-        <h2 class="typewriter" id="typewriter"></h2>
+        <h1>I'm<br><span class="neon-name">Muralidhar Chavhan</span></h1>
+        <h2><span id="typewriter"></span><span class="tw-cursor">|</span></h2>
         <p class="hero-desc">Passionate about building responsive web applications with modern technologies — one piece at a time.</p>
         <div class="hero-btns">
           <a href="#contact" class="btn btn-glow">Get In Touch</a>
@@ -48,6 +57,15 @@
       </div>
 
       <div class="cube-wrapper">
+        <!-- Orbit ring with tech pills -->
+        <div class="orbit-ring" id="orbitRing">
+          <span class="tech-pill" style="--pc:#f59e0b">Java</span>
+          <span class="tech-pill" style="--pc:#ec4899">HTML5</span>
+          <span class="tech-pill" style="--pc:#8b5cf6">CSS3</span>
+          <span class="tech-pill" style="--pc:#06b6d4">JavaScript</span>
+          <span class="tech-pill" style="--pc:#10b981">MySQL</span>
+          <span class="tech-pill" style="--pc:#ff4d6d">OOP</span>
+        </div>
         <div class="cube-controls">
           <button class="ctrl-btn" id="scrambleBtn">🔀 Scramble</button>
           <button class="ctrl-btn" id="solveBtn">✅ Solve</button>
@@ -74,10 +92,10 @@
           <p>I'm a Computer Science Engineering student at <strong>Government Engineering College Raichur</strong> with a CGPA of 7.5. I completed a 6-month internship as a Java Full Stack Developer at <strong>Pentagon Pace</strong>, gaining hands-on experience in Java, HTML, CSS, and MySQL.</p>
           <p>Like solving a Rubik's Cube, I enjoy breaking complex problems into manageable pieces and crafting elegant solutions.</p>
           <div class="stats-row">
-            <div class="stat"><span class="stat-num">7.5</span><span class="stat-label">CGPA</span></div>
-            <div class="stat"><span class="stat-num">6+</span><span class="stat-label">Months Intern</span></div>
-            <div class="stat"><span class="stat-num">6+</span><span class="stat-label">Projects</span></div>
-            <div class="stat"><span class="stat-num">5+</span><span class="stat-label">Technologies</span></div>
+            <div class="stat"><span class="stat-num counter" data-target="7.5" data-decimal="1">0</span><span class="stat-label">CGPA</span></div>
+            <div class="stat"><span class="stat-num counter" data-target="6" data-suffix="+">0</span><span class="stat-label">Months Intern</span></div>
+            <div class="stat"><span class="stat-num counter" data-target="6" data-suffix="+">0</span><span class="stat-label">Projects</span></div>
+            <div class="stat"><span class="stat-num counter" data-target="5" data-suffix="+">0</span><span class="stat-label">Technologies</span></div>
           </div>
           <div class="edu-card">
             <i class="fas fa-graduation-cap"></i>

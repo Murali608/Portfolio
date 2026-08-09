@@ -1,4 +1,271 @@
 /* ══════════════════════════════════════════════════════
+   ORBIT PILLS AROUND CUBE
+══════════════════════════════════════════════════════ */
+(function OrbitPills() {
+  const ring  = document.getElementById('orbitRing');
+  if (!ring) return;
+  const pills = Array.from(ring.querySelectorAll('.tech-pill'));
+  const COUNT = pills.length;
+  const RADIUS = 240;          // orbit radius px
+  const SPEED  = 0.0004;       // radians per ms
+  let   angle  = 0;
+  let   last   = null;
+
+  // Position orbit-ring center over the canvas
+  function centerOnCanvas() {
+    const canvas = document.getElementById('rubiksCanvas');
+    if (!canvas) return;
+    const cw = ring.closest('.cube-wrapper');
+    const cwRect = cw.getBoundingClientRect();
+    const cvRect = canvas.getBoundingClientRect();
+    const ox = cvRect.left - cwRect.left + cvRect.width  / 2;
+    const oy = cvRect.top  - cwRect.top  + cvRect.height / 2;
+    ring.style.left = ox + 'px';
+    ring.style.top  = oy + 'px';
+  }
+
+  window.addEventListener('resize', centerOnCanvas);
+  // wait for layout
+  setTimeout(centerOnCanvas, 100);
+
+  function tick(ts) {
+    if (last === null) last = ts;
+    const dt = ts - last;
+    last = ts;
+    angle += SPEED * dt;
+
+    pills.forEach((pill, i) => {
+      const a = angle + (i / COUNT) * Math.PI * 2;
+      const x = Math.cos(a) * RADIUS;
+      const y = Math.sin(a) * RADIUS * 0.38; // flatten to ellipse
+      pill.style.left = x + 'px';
+      pill.style.top  = y + 'px';
+      // scale slightly for depth feel
+      const scale = 0.85 + 0.18 * ((Math.sin(a) + 1) / 2);
+      const opacity = 0.55 + 0.45 * ((Math.sin(a) + 1) / 2);
+      pill.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(3)})`;
+      pill.style.opacity   = opacity.toFixed(3);
+      pill.style.zIndex    = Math.round(scale * 10);
+    });
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+/* ══════════════════════════════════════════════════════
+   AURORA BACKGROUND
+══════════════════════════════════════════════════════ */
+(function Aurora() {
+  const canvas = document.getElementById('auroraCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const blobs = [
+    { x: 0.3, y: 0.4, r: 0.45, h: 260, s: 0.0007 },
+    { x: 0.7, y: 0.5, r: 0.38, h: 190, s: 0.0009 },
+    { x: 0.5, y: 0.7, r: 0.30, h: 320, s: 0.0006 },
+    { x: 0.15, y: 0.6, r: 0.28, h: 150, s: 0.0011 },
+  ];
+
+  function draw() {
+    t += 1;
+    ctx.clearRect(0, 0, W, H);
+    blobs.forEach((b, i) => {
+      const bx = W * (b.x + 0.12 * Math.sin(t * b.s * 1000 + i));
+      const by = H * (b.y + 0.08 * Math.cos(t * b.s * 1200 + i * 2));
+      const r  = Math.min(W, H) * b.r;
+      const hue = (b.h + t * 0.05) % 360;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, r);
+      g.addColorStop(0,   `hsla(${hue},100%,60%,0.18)`);
+      g.addColorStop(0.5, `hsla(${hue+40},100%,50%,0.08)`);
+      g.addColorStop(1,   `hsla(${hue+80},100%,40%,0)`);
+      ctx.beginPath();
+      ctx.arc(bx, by, r, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══════════════════════════════════════════════════════
+   3D TILT ON PROJECT CARDS
+══════════════════════════════════════════════════════ */
+document.querySelectorAll('.project-card').forEach(card => {
+  // inject shine layer
+  const shine = document.createElement('div');
+  shine.className = 'card-shine';
+  card.appendChild(shine);
+
+  card.addEventListener('mousemove', e => {
+    const r  = card.getBoundingClientRect();
+    const x  = e.clientX - r.left;
+    const y  = e.clientY - r.top;
+    const cx = r.width  / 2;
+    const cy = r.height / 2;
+    const rx = (y - cy) / cy * -10;
+    const ry = (x - cx) / cx *  10;
+    card.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-8px)`;
+    shine.style.setProperty('--mx', `${(x / r.width  * 100).toFixed(1)}%`);
+    shine.style.setProperty('--my', `${(y / r.height * 100).toFixed(1)}%`);
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+
+/* ══════════════════════════════════════════════════════
+   ANIMATED COUNTERS
+══════════════════════════════════════════════════════ */
+const counterIO = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el      = entry.target;
+    const target  = parseFloat(el.dataset.target);
+    const decimal = parseInt(el.dataset.decimal || '0');
+    const suffix  = el.dataset.suffix || '';
+    const duration = 1600;
+    const start    = performance.now();
+
+    function tick(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const val  = target * ease;
+      el.textContent = val.toFixed(decimal) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    counterIO.unobserve(el);
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.counter').forEach(el => counterIO.observe(el));
+
+/* ══════════════════════════════════════════════════════
+   FLOAT NAME — mark done after entrance so bob loop starts
+══════════════════════════════════════════════════════ */
+document.querySelectorAll('.float-word').forEach(el => {
+  const delay = parseFloat(getComputedStyle(el).animationDelay) * 1000 + 700;
+  setTimeout(() => el.classList.add('done'), delay);
+});
+
+/* ══════════════════════════════════════════════════════
+   PARTICLE STARS BACKGROUND
+══════════════════════════════════════════════════════ */
+(function Particles() {
+  const canvas = document.getElementById('particleCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  function makeStar() {
+    return {
+      x: rand(0, W), y: rand(0, H),
+      r: rand(0.5, 2),
+      alpha: rand(0.2, 0.9),
+      speed: rand(0.1, 0.4),
+      drift: rand(-0.15, 0.15),
+      pulse: rand(0, Math.PI * 2)
+    };
+  }
+
+  for (let i = 0; i < 120; i++) stars.push(makeStar());
+
+  function drawStars() {
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach(s => {
+      s.pulse += 0.02;
+      s.y -= s.speed;
+      s.x += s.drift;
+      const a = s.alpha * (0.6 + 0.4 * Math.sin(s.pulse));
+      if (s.y < -4 || s.x < -4 || s.x > W + 4) {
+        s.y = H + 4; s.x = rand(0, W);
+      }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,212,255,${a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+})();
+
+/* ══════════════════════════════════════════════════════
+   MOUSE TRAIL
+══════════════════════════════════════════════════════ */
+(function MouseTrail() {
+  const canvas = document.getElementById('trailCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const trail = [];
+  const MAX = 28;
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  window.addEventListener('mousemove', e => {
+    trail.push({ x: e.clientX, y: e.clientY, life: 1 });
+    if (trail.length > MAX) trail.shift();
+  });
+
+  function drawTrail() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 1; i < trail.length; i++) {
+      const p = trail[i - 1], c = trail[i];
+      const t = i / trail.length;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(c.x, c.y);
+      ctx.strokeStyle = `hsla(${200 + t * 80}, 100%, 65%, ${t * 0.45})`;
+      ctx.lineWidth = t * 3;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    // fade all points
+    for (let i = trail.length - 1; i >= 0; i--) {
+      trail[i].life -= 0.035;
+      if (trail[i].life <= 0) trail.splice(i, 1);
+    }
+    requestAnimationFrame(drawTrail);
+  }
+  drawTrail();
+})();
+
+/* ══════════════════════════════════════════════════════
+   BACK TO TOP
+══════════════════════════════════════════════════════ */
+const backTop = document.getElementById('backTop');
+window.addEventListener('scroll', () => {
+  backTop.classList.toggle('visible', window.scrollY > 400);
+});
+backTop.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* ══════════════════════════════════════════════════════
    CUSTOM CURSOR
 ══════════════════════════════════════════════════════ */
 const dot  = document.querySelector('.cursor-dot');
@@ -125,14 +392,14 @@ document.getElementById('contactForm').addEventListener('submit', e => {
   canvas.width  = SIZE;
   canvas.height = SIZE;
 
-  /* ── Cube colours (6 faces) ── */
+  /* ── Cube colours (6 faces) — vibrant neon palette ── */
   const FACE_COLORS = {
     U: '#ffffff', // white  top
-    D: '#f59e0b', // yellow bottom
-    F: '#ef4444', // red    front
-    B: '#f97316', // orange back
-    L: '#3b82f6', // blue   left
-    R: '#22c55e', // green  right
+    D: '#facc15', // yellow bottom
+    F: '#f43f5e', // rose   front
+    B: '#fb923c', // orange back
+    L: '#38bdf8', // sky    left
+    R: '#4ade80', // green  right
   };
 
   /* ── State: 6 faces × 9 stickers ── */
@@ -245,18 +512,19 @@ document.getElementById('contactForm').addEventListener('submit', e => {
 
     const allFaces = getAllFaces();
 
-    // Transform + compute depth
     const rendered = allFaces.map(f => {
       const tPts = f.pts.map(p => transform(p));
       const depth = tPts.reduce((s,p) => s + p[2], 0) / 4;
-      // back-face culling via normal
       const tn = transform(f.n);
       const visible = tn[2] > 0;
-      return { ...f, tPts, depth, visible };
+      // simple directional lighting
+      const light = Math.max(0.45,
+        tn[0] * 0.25 + tn[1] * (-0.4) + tn[2] * 0.9
+      );
+      return { ...f, tPts, depth, visible, light };
     });
 
-    // Sort back-to-front
-    rendered.sort((a,b) => a.depth - b.depth);
+    rendered.sort((a, b) => a.depth - b.depth);
 
     rendered.forEach(f => {
       if (!f.visible) return;
@@ -264,21 +532,48 @@ document.getElementById('contactForm').addEventListener('submit', e => {
 
       ctx.beginPath();
       ctx.moveTo(pts2d[0][0], pts2d[0][1]);
-      for (let i=1; i<pts2d.length; i++) ctx.lineTo(pts2d[i][0], pts2d[i][1]);
+      for (let i = 1; i < pts2d.length; i++) ctx.lineTo(pts2d[i][0], pts2d[i][1]);
       ctx.closePath();
 
       if (f.face) {
-        const si = stickerIndex(f.face, f.ix, f.iy, f.iz);
+        const si       = stickerIndex(f.face, f.ix, f.iy, f.iz);
         const colorKey = cube[f.face][si];
-        ctx.fillStyle = FACE_COLORS[colorKey];
-      } else {
-        ctx.fillStyle = '#111118';
-      }
-      ctx.fill();
+        const base     = FACE_COLORS[colorKey];
 
-      ctx.strokeStyle = '#0a0a0f';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+        // parse hex → rgb and apply lighting
+        const r = parseInt(base.slice(1,3), 16);
+        const g = parseInt(base.slice(3,5), 16);
+        const b = parseInt(base.slice(5,7), 16);
+        const l = f.light;
+        ctx.fillStyle = `rgb(${Math.round(r*l)},${Math.round(g*l)},${Math.round(b*l)})`;
+        ctx.fill();
+
+        // thin gloss highlight in top-left corner
+        const cx = pts2d.reduce((s,p)=>s+p[0],0)/4;
+        const cy = pts2d.reduce((s,p)=>s+p[1],0)/4;
+        const grd = ctx.createRadialGradient(
+          pts2d[0][0], pts2d[0][1], 0, cx, cy,
+          Math.hypot(pts2d[2][0]-pts2d[0][0], pts2d[2][1]-pts2d[0][1]) * 0.55
+        );
+        grd.addColorStop(0,   'rgba(255,255,255,0.22)');
+        grd.addColorStop(0.6, 'rgba(255,255,255,0.04)');
+        grd.addColorStop(1,   'rgba(0,0,0,0)');
+        ctx.fillStyle = grd;
+        ctx.fill();
+
+        // black gap border
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth   = 2.5;
+        ctx.stroke();
+
+      } else {
+        // inner (non-sticker) face — dark grey so gaps look solid
+        ctx.fillStyle   = '#1c1c2e';
+        ctx.fill();
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth   = 2.5;
+        ctx.stroke();
+      }
     });
   }
 
