@@ -151,6 +151,88 @@ const counterIO = new IntersectionObserver(entries => {
 document.querySelectorAll('.counter').forEach(el => counterIO.observe(el));
 
 /* ══════════════════════════════════════════════════════
+   ABOUT ME — scroll reveal + skill bars + counters
+══════════════════════════════════════════════════════ */
+(function AboutMe() {
+
+  /* left/right slide-in */
+  const amIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('am-visible'); amIO.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.am-left, .am-right').forEach(el => amIO.observe(el));
+
+  /* info card items stagger */
+  const amCardIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const items = e.target.querySelectorAll('.am-info-item');
+        items.forEach((item, i) => {
+          setTimeout(() => item.classList.add('am-visible'), i * 120);
+        });
+        amCardIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  const amInfoCard = document.querySelector('.am-info-card');
+  if (amInfoCard) amCardIO.observe(amInfoCard);
+
+  /* skill bar rows stagger */
+  const amSkillIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const rows = e.target.querySelectorAll('.am-skill-row');
+        rows.forEach((row, i) => {
+          setTimeout(() => row.classList.add('am-visible'), i * 100);
+        });
+        amSkillIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  const amSkillsGrid = document.querySelector('.am-skills-grid');
+  if (amSkillsGrid) amSkillIO.observe(amSkillsGrid);
+
+  /* stat cards stagger */
+  const amStatIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const cards = e.target.querySelectorAll('.am-stat-card');
+        cards.forEach((card, i) => {
+          setTimeout(() => card.classList.add('am-visible'), i * 120);
+        });
+        amStatIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  const amStatsGrid = document.querySelector('.am-stats-grid');
+  if (amStatsGrid) amStatIO.observe(amStatsGrid);
+
+  /* counters */
+  const amCounterIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el     = e.target;
+      const target = parseFloat(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      const dur    = 1600;
+      const start  = performance.now();
+      function tick(now) {
+        const p   = Math.min((now - start) / dur, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * ease) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      amCounterIO.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.am-counter').forEach(el => amCounterIO.observe(el));
+
+})();
+
+/* ══════════════════════════════════════════════════════
    FLOAT NAME — mark done after entrance so bob loop starts
 ══════════════════════════════════════════════════════ */
 document.querySelectorAll('.float-word').forEach(el => {
