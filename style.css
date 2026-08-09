@@ -803,31 +803,32 @@ footer::before {
   .hero {
     min-height: unset;
     height: auto;
-    padding-top: 75px;
-    padding-bottom: 36px;
+    padding-top: 72px;
+    padding-bottom: 32px;
   }
   .hero-inner {
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.2rem;
     padding: 0 16px;
     text-align: center;
   }
-  .hero-text h1  { font-size: 2rem; line-height: 1.2; }
-  .hero-text h2  { font-size: 1.05rem; min-height: 1.5rem; }
-  .hero-tag      { font-size: 0.82rem; }
-  .hero-desc     { font-size: 0.93rem; margin: 0 auto 1.4rem; }
+  .hero-text h1  { font-size: 1.9rem; line-height: 1.2; }
+  .hero-text h2  { font-size: 1rem; min-height: 1.4rem; }
+  .hero-tag      { font-size: 0.8rem; margin-bottom: 0.5rem; }
+  .hero-desc     { font-size: 0.9rem; margin: 0 auto 1.2rem; line-height: 1.6; }
   .hero-btns     { justify-content: center; gap: 0.7rem; }
   .scroll-down   { display: none; }
 
-  /* ── Cube ── */
-  .cube-wrapper  { gap: 8px; }
-  #rubiksCanvas  { width: 260px !important; height: 260px !important; }
+  /* ── Cube + orbit: fix blank space ── */
+  .cube-wrapper  { gap: 10px; flex: none; width: 100%; }
+  .orbit-ring    { display: none; }           /* hide orbiting pills on mobile */
+  #rubiksCanvas  { width: 240px !important; height: 240px !important; }
   .cube-controls { gap: 8px; }
   .ctrl-btn      { padding: 8px 14px; font-size: 0.8rem; }
   .cube-hint     { font-size: 0.7rem; }
 
   /* ── All sections: tight padding ── */
-  .about, .skills, .projects, .experience, .contact { padding: 36px 0; }
+  .about, .skills, .projects, .experience, .contact { padding: 32px 0; }
 
   /* ── Navbar ── */
   .nav-links { display: none; }
@@ -845,14 +846,14 @@ footer::before {
   .container { padding: 0 14px; }
 
   /* ── Section titles ── */
-  .section-title { font-size: 1.65rem; margin-bottom: 1.6rem; }
+  .section-title { font-size: 1.55rem; margin-bottom: 1.4rem; }
 
   /* ── Buttons ── */
   .btn { padding: 10px 20px; font-size: 0.87rem; }
 
   /* ── About ── */
-  .about-grid    { gap: 1.5rem; }
-  .photo-frame   { width: 170px; height: 170px; }
+  .about-grid    { gap: 1.2rem; }
+  .photo-frame   { width: 160px; height: 160px; }
   .stats-row     { justify-content: center; gap: 0.6rem; }
   .stat          { padding: 10px 12px; min-width: 68px; }
   .stat-num      { font-size: 1.35rem; }
@@ -860,7 +861,7 @@ footer::before {
   .edu-card      { padding: 12px 14px; gap: 10px; }
   .edu-card h4   { font-size: 0.88rem; }
   .edu-card p    { font-size: 0.76rem; }
-  .about-info p  { font-size: 0.93rem; }
+  .about-info p  { font-size: 0.92rem; }
 
   /* ── Skills ── */
   .skills-grid   { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
